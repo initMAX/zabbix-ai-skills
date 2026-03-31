@@ -48,7 +48,7 @@
     </h4>
     <br>
     <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>&nbsp;
-    <img alt="Skills" src="https://img.shields.io/badge/skills-25-green">&nbsp;
+    <img alt="Skills" src="https://img.shields.io/badge/skills-35-green">&nbsp;
     <img alt="Zabbix" src="https://img.shields.io/badge/zabbix-5.0%E2%80%947.4-red">&nbsp;
     <a href="https://github.com/initMAX/zabbix-ai-skills/actions/workflows/validate-skills.yml"><img alt="CI" src="https://github.com/initMAX/zabbix-ai-skills/actions/workflows/validate-skills.yml/badge.svg"></a>
     <br>
@@ -171,6 +171,89 @@ Supports **bulk mode** too — run `/zabbix-template-upgrade all` to scan all te
 
 </details>
 
+<details>
+<summary><strong>/zabbix-anomaly</strong> — Anomaly Detection</summary>
+<br>
+
+Compare current metric values against their 7-day baseline to detect items that deviate significantly. Flags both spikes and unusual drops.
+
+```
+> /zabbix-anomaly
+
+AI: Scanning 42 hosts for anomalies...
+
+    CRITICAL ANOMALIES:
+    | Host | Item | Current | Baseline (7d) | Deviation |
+    |------|------|---------|---------—-----|-----------|
+    | db-prod-01 | MySQL queries/s | 4,521 | 1,200 ± 300 | +11.1σ |
+    | web-02 | Response time | 2.8s | 0.3s ± 0.1s | +25.0σ |
+
+    UNUSUAL DROPS:
+    | Host | Item | Current | Baseline (7d) | Deviation |
+    |------|------|---------|---------—-----|-----------|
+    | web-01 | Requests/s | 12 | 850 ± 200 | -4.2σ |
+
+    3 anomalies correlated with 2 active problems.
+```
+
+</details>
+
+<details>
+<summary><strong>/zabbix-correlate</strong> — Problem Correlation</summary>
+<br>
+
+Find patterns across problems — cascading failures, shared root causes, recurring clusters. Identifies which problems are connected and what triggered them first.
+
+```
+> /zabbix-correlate last 24h
+
+AI: Found 3 correlated clusters among 28 total problems
+
+    CLUSTER 1 — Network cascade (14:22–14:25):
+    14:22  core-sw-01   ICMP packet loss > 5%         ← ROOT CAUSE
+    14:23  web-01       Zabbix agent unreachable
+    14:23  web-02       Zabbix agent unreachable
+    14:24  db-01        MySQL replication lag > 30s
+    Affected: 4 hosts | Pattern: all behind core-sw-01
+
+    CLUSTER 2 — Disk pressure on DB group (09:10–09:15):
+    09:10  nfs-01       Disk I/O wait > 20%            ← ROOT CAUSE
+    09:12  db-prod-01   MySQL slow queries
+    09:14  db-prod-02   MySQL slow queries
+
+    RECURRING: NFS latency → MySQL slow queries happened 5x this week
+```
+
+</details>
+
+<details>
+<summary><strong>/zabbix-changelog</strong> — Configuration Changelog</summary>
+<br>
+
+Shows who changed what in Zabbix config, parsed from the audit log. Flags risky changes like template unlinks or trigger disables.
+
+```
+> /zabbix-changelog 24
+
+AI: 23 changes by 3 users in the last 24 hours
+
+    HOSTS (5 changes):
+    16:45  admin   ADD     web-prod-04 — added to "Web Servers"
+    14:20  jsmith  UPDATE  db-replica-02 — linked "MySQL by Zabbix agent 2"
+    10:15  admin   UPDATE  app-03 — IP changed 10.0.1.5 → 10.0.2.5
+
+    TEMPLATES (3 changes):
+    15:30  admin   IMPORT  "Linux by Zabbix agent active" — updated from git
+    11:00  jsmith  UPDATE  "Custom App Template" — added 2 items
+
+    TRIGGERS (2 changes):
+    14:22  jsmith  UPDATE  "High CPU" on web-01 — threshold 80% → 90%
+
+    ⚠ RISKY: jsmith disabled High severity trigger on db-prod-01
+```
+
+</details>
+
 ## Prerequisites
 
 - Any MCP-compatible AI client (see [Supported Clients](#supported-clients))
@@ -252,6 +335,9 @@ git clone https://github.com/initMAX/zabbix-ai-skills.git
 | `/zabbix-why-alerting <trigger>` | Explain why a trigger is firing — expression analysis, current values, history |
 | `/zabbix-oncall-report [hours]` | Generate shift handover report (default: last 8 hours) |
 | `/zabbix-sla-report [target]` | SLA/availability report with uptime %, MTBF, MTTR |
+| `/zabbix-anomaly [target]` | Detect anomalies — items with unusual values compared to their 7-day baseline |
+| `/zabbix-correlate [timerange]` | Find correlations between problems — cascading failures and common root causes |
+| `/zabbix-postmortem [problem]` | Generate incident postmortem report — timeline, impact, root cause analysis |
 
 ### Configuration & Management
 
@@ -264,6 +350,8 @@ git clone https://github.com/initMAX/zabbix-ai-skills.git
 | `/zabbix-tag-manager [action]` | Manage tags — add, remove, rename, audit across hosts |
 | `/zabbix-move-proxy <action>` | Move hosts between proxies |
 | `/zabbix-compare-hosts <host1> <host2>` | Compare monitoring configuration of two hosts |
+| `/zabbix-dashboard-create [description]` | Create a Zabbix dashboard from natural language description |
+| `/zabbix-migrate [action]` | Migrate hosts or templates between Zabbix instances via multi-server MCP |
 
 ### Templates & Git
 
@@ -283,6 +371,11 @@ git clone https://github.com/initMAX/zabbix-ai-skills.git
 | `/zabbix-cleanup` | Clean up disabled hosts, empty groups, expired maintenance, orphaned objects |
 | `/zabbix-backup [scope]` | Full configuration export to git — templates, hosts, actions, media types |
 | `/zabbix-diff-config [mode]` | Compare config between live Zabbix and git backup or two instances |
+| `/zabbix-changelog [hours]` | Show recent configuration changes from audit log — who changed what, when |
+| `/zabbix-trigger-tuning [target]` | Analyze trigger thresholds — find noisy, silent, and misconfigured triggers |
+| `/zabbix-capacity [target]` | Predict resource exhaustion from trends — disk, memory, CPU forecasting |
+| `/zabbix-inventory [scope]` | Infrastructure inventory report — hosts, OS versions, agent versions by group |
+| `/zabbix-notification-test [target]` | Audit notification pipeline — media types, actions, user media, delivery path |
 
 ### Support
 
