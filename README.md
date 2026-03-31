@@ -48,7 +48,7 @@
     </h4>
     <br>
     <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>&nbsp;
-    <img alt="Skills" src="https://img.shields.io/badge/skills-22-green">&nbsp;
+    <img alt="Skills" src="https://img.shields.io/badge/skills-25-green">&nbsp;
     <img alt="Zabbix" src="https://img.shields.io/badge/zabbix-5.0%E2%80%947.4-red">
 </div>
 <br>
@@ -72,6 +72,99 @@ You (AI client)  →  Skill prompt  →  MCP tools  →  Zabbix API  →  Result
 2. The AI loads the skill with step-by-step instructions
 3. It executes multiple Zabbix MCP Server tools automatically
 4. You get a structured, human-readable result
+
+## Featured Skills
+
+<details open>
+<summary><strong>/zabbix-maintenance</strong> — Maintenance Windows Made Easy</summary>
+<br>
+
+Create, list, or remove maintenance windows through a simple conversation. The AI handles all the complexity — resolving host/group names, calculating timestamps, and configuring data collection settings.
+
+```
+> /zabbix-maintenance create
+
+AI: Which hosts or groups should I put in maintenance?
+You: web-prod-01 and web-prod-02
+AI: How long? (e.g. "2 hours", "until tomorrow 8:00")
+You: 2 hours
+AI: Reason for maintenance?
+You: Deploying v2.4.1
+AI: Keep collecting data during maintenance? (default: yes — suppresses alerts only)
+You: yes
+
+AI: ✓ Maintenance window created:
+     Name:       [Maintenance] Deploying v2.4.1 - 2026-04-01
+     Hosts:      web-prod-01, web-prod-02
+     Duration:   2 hours (14:00 – 16:00)
+     Collection: active (alerts suppressed)
+```
+
+</details>
+
+<details open>
+<summary><strong>/zabbix-add-host</strong> — Interactive Host Onboarding</summary>
+<br>
+
+Step-by-step wizard that walks you through adding a new host — hostname, IP, agent type, groups, templates. It queries available groups and templates from your Zabbix so you can pick from real options, then creates the host and verifies it's reachable.
+
+```
+> /zabbix-add-host
+
+AI: What's the hostname? (technical name)
+You: db-replica-03
+AI: IP address or DNS?
+You: 10.0.5.43
+AI: Agent type? (Zabbix agent / SNMP / IPMI / JMX)
+You: Zabbix agent
+AI: Available groups: [Databases, Linux servers, Production, ...]
+    Which groups?
+You: Databases, Production
+AI: Suggested templates for this host type:
+    - Linux by Zabbix agent active
+    - MySQL by Zabbix agent 2
+    Link these?
+You: yes
+
+AI: ✓ Host created: db-replica-03 (10.0.5.43)
+     Groups:    Databases, Production
+     Templates: Linux by Zabbix agent active, MySQL by Zabbix agent 2
+     Agent:     Zabbix agent :10050 — reachable ✓
+```
+
+</details>
+
+<details open>
+<summary><strong>/zabbix-template-upgrade</strong> — Upgrade from Official Zabbix Repository</summary>
+<br>
+
+Auto-detects your Zabbix version, fetches the latest template from [git.zabbix.com](https://git.zabbix.com/projects/ZBX/repos/zabbix/browse/templates), compares changes, backs up your current version, and imports the upgrade. Handles dependent templates automatically.
+
+```
+> /zabbix-template-upgrade Linux
+
+AI: Zabbix version 7.0.4 detected → using branch release/7.0
+    Found: templates/os/linux/template_os_linux.yaml
+
+    Changes from official:
+      Items:      +5 new, ~3 modified
+      Triggers:   +2 new, ~1 modified
+      Macros:     ~1 modified ({$CPU.UTIL.CRIT}: 90 → 95)
+
+    Proceed with upgrade? (current template will be backed up first)
+You: yes
+
+AI: ✓ Template upgrade complete:
+     Template: Linux by Zabbix agent active
+     Source:   git.zabbix.com release/7.0
+     Backup:   backups/linux_by_zabbix_agent_active_2026-04-01.yaml
+     Changes:  5 items added, 3 updated, 2 triggers added
+     Hosts:    12 hosts will receive the updated monitoring
+```
+
+Supports **bulk mode** too — run `/zabbix-template-upgrade all` to scan all templates for available updates.
+
+</details>
 
 ## Prerequisites
 
@@ -101,7 +194,7 @@ Each skill file is self-contained Markdown — the instructions work regardless 
 1. Clone this repository:
 
 ```bash
-git clone https://github.com/initMAX/zabbix-skills.git
+git clone https://github.com/initMAX/zabbix-ai-skills.git
 ```
 
 2. Register the skills directory in your Claude Code project settings (`.claude/settings.json`):
@@ -109,7 +202,7 @@ git clone https://github.com/initMAX/zabbix-skills.git
 ```json
 {
   "skills": {
-    "directory": "/path/to/zabbix-skills/skills"
+    "directory": "/path/to/zabbix-ai-skills/skills"
   }
 }
 ```
