@@ -1,0 +1,104 @@
+name: Validate Skills
+
+on:
+  push:
+    branches: [main]
+    paths: ['skills/**', 'README.md']
+  pull_request:
+    branches: [main]
+    paths: ['skills/**', 'README.md']
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check frontmatter format
+        run: |
+          errors=0
+          for file in skills/*.md; do
+            name=$(basename "$file")
+
+            # Check file starts with ---
+            if ! head -1 "$file" | grep -q '^---$'; then
+              echo "::error file=$file::Missing YAML frontmatter opening ---"
+              errors=$((errors + 1))
+              continue
+            fi
+
+            # Check frontmatter has closing ---
+            if ! awk 'NR>1' "$file" | grep -q '^---$'; then
+              echo "::error file=$file::Missing YAML frontmatter closing ---"
+              errors=$((errors + 1))
+              continue
+            fi
+
+            # Extract frontmatter
+            frontmatter=$(awk '/^---$/{n++; next} n==1{print}' "$file")
+
+            # Check required fields
+            if ! echo "$frontmatter" | grep -q '^name:'; then
+              echo "::error file=$file::Missing required field: name"
+              errors=$((errors + 1))
+            fi
+
+            if ! echo "$frontmatter" | grep -q '^description:'; then
+              echo "::error file=$file::Missing required field: description"
+              errors=$((errors + 1))
+            fi
+
+            if ! echo "$frontmatter" | grep -q '^user_invocable:'; then
+              echo "::error file=$file::Missing required field: user_invocable"
+              errors=$((errors + 1))
+            fi
+
+            # Check name starts with zabbix-
+            skill_name=$(echo "$frontmatter" | grep '^name:' | sed 's/^name: *//')
+            if ! echo "$skill_name" | grep -q '^zabbix-'; then
+              echo "::error file=$file::Skill name must start with zabbix- (got: $skill_name)"
+              errors=$((errors + 1))
+            fi
+
+            # Check skill references MCP tools
+            if ! grep -q 'mcp__zabbix__' "$file"; then
+              echo "::warning file=$file::No mcp__zabbix__ tool references found"
+            fi
+          done
+
+          if [ $errors -gt 0 ]; then
+            echo ""
+            echo "Found $errors error(s)"
+            exit 1
+          fi
+
+          echo "All $(ls skills/*.md | wc -l) skills valid"
+
+      - name: Check skills listed in README
+        run: |
+          missing=0
+          for file in skills/*.md; do
+            skill_name=$(awk '/^---$/{n++; next} n==1{print}' "$file" | grep '^name:' | sed 's/^name: *//')
+            if ! grep -q "$skill_name" README.md; then
+              echo "::warning file=$file::Skill '$skill_name' not found in README.md"
+              missing=$((missing + 1))
+            fi
+          done
+
+          if [ $missing -gt 0 ]; then
+            echo "Warning: $missing skill(s) not referenced in README.md"
+          else
+            echo "All skills referenced in README.md"
+          fi
+
+      - name: Check skill count badge
+        run: |
+          actual=$(ls skills/*.md | wc -l | tr -d ' ')
+          badge_count=$(grep -oP 'skills-\K[0-9]+' README.md | head -1)
+
+          if [ "$actual" != "$badge_count" ]; then
+            echo "::error::Badge says $badge_count skills but found $actual skill files"
+            exit 1
+          fi
+
+          echo "Badge count matches: $actual skills"

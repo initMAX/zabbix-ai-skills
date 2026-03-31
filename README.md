@@ -49,7 +49,12 @@
     <br>
     <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>&nbsp;
     <img alt="Skills" src="https://img.shields.io/badge/skills-25-green">&nbsp;
-    <img alt="Zabbix" src="https://img.shields.io/badge/zabbix-5.0%E2%80%947.4-red">
+    <img alt="Zabbix" src="https://img.shields.io/badge/zabbix-5.0%E2%80%947.4-red">&nbsp;
+    <a href="https://github.com/initMAX/zabbix-ai-skills/actions/workflows/validate-skills.yml"><img alt="CI" src="https://github.com/initMAX/zabbix-ai-skills/actions/workflows/validate-skills.yml/badge.svg"></a>
+    <br>
+    <a href="https://github.com/initMAX/zabbix-ai-skills/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/initMAX/zabbix-ai-skills?style=social"></a>&nbsp;
+    <a href="https://github.com/initMAX/zabbix-ai-skills/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/initMAX/zabbix-ai-skills"></a>&nbsp;
+    <a href="https://github.com/initMAX/zabbix-ai-skills/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/initMAX/zabbix-ai-skills"></a>
 </div>
 <br>
 <br>
