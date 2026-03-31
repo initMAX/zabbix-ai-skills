@@ -393,9 +393,16 @@ Once skills are loaded, you can use them directly or combine with natural langua
 | `/zabbix-investigate db-prod-01` | Deep analysis of a specific host — problems, events, metrics, diagnosis |
 | `/zabbix-template-upgrade` | Detects Zabbix version, fetches latest template from official repo, shows diff, upgrades |
 | `/zabbix-maintenance create` | Interactive wizard: pick hosts, set duration, create maintenance window |
+| `/zabbix-anomaly` | Scans all hosts for metrics deviating from their 7-day baseline |
+| `/zabbix-correlate last 24h` | Finds correlated problem clusters and identifies root causes |
+| `/zabbix-changelog 24` | Shows who changed what in Zabbix config in the last 24 hours |
+| `/zabbix-capacity` | Predicts when disk, memory, or CPU will run out based on 30-day trends |
+| `/zabbix-postmortem` | Generates incident postmortem report with timeline and root cause |
+| `/zabbix-trigger-tuning` | Finds noisy, flapping, and silent triggers with tuning suggestions |
 | `/zabbix-audit-security` | Comprehensive security review across 11 categories with risk ratings |
 | `/zabbix-mass-update add template Linux to group Web Servers` | Bulk link a template to all hosts in a group |
-| `/zabbix-why-alerting "High CPU"` | Explains the trigger expression, shows current values and history trend |
+| `/zabbix-dashboard-create web servers overview` | Creates a dashboard with CPU, memory, and network widgets |
+| `/zabbix-inventory` | Full infrastructure inventory — OS versions, agent versions, hardware |
 | `/zabbix-backup full` | Exports entire Zabbix config to git with structured directories |
 
 ## Creating Your Own Skills
