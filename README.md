@@ -277,7 +277,17 @@ Each skill file is self-contained Markdown — the instructions work regardless 
 
 ## Setup
 
-### Claude Code (native slash commands)
+### Claude Code (plugin)
+
+The repository is a Claude Code plugin. In Claude Code:
+
+```
+/plugin install zabbix-ai-skills --marketplace initMAX/zabbix-ai-skills
+```
+
+The skills appear as slash commands (`/zabbix-ai-skills:zabbix-status`, ...). They call the tools of an MCP server named `zabbix`, so add your [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server) under that name first (its admin portal has a wizard that prints the command for Claude Code).
+
+### Claude Code (native slash commands, without the plugin)
 
 1. Clone this repository:
 
