@@ -1,6 +1,6 @@
 {
   "name": "zabbix-ai-skills",
-  "displayName": "Zabbix AI Skills",
+  "displayName": "Zabbix AI Skills by initMAX",
   "version": "2.0.1",
   "description": "Zabbix workflows as skills: status, incident history, investigation, graphs, reports, capacity, audits, maintenance, onboarding. They work through the Zabbix MCP Server.",
   "author": {
