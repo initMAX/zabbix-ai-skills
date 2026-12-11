@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.2 - 2026-12-11
+
+Packaging only; no skill changed.
+
+### Changed
+
+- **The display name is "Zabbix AI Skills by initMAX"**: the Claude plugin directory asks that a name with a product's brand in it says who makes the plugin.
+- **The manifest for GitHub Copilot is `plugin.json` in the repository root**, in the Agent Plugins 1.0.0 form, in place of `.github/plugin/plugin.json`; the intake check of its catalog expects it there.
+- **`PRIVACY.md`** says what the skills do with data (they are instructions; nothing is collected or sent by the plugin itself).
+
 ## v2.0.1 - 2026-12-11
 
 Packaging only; no skill changed.

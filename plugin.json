@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "zabbix-ai-skills",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Zabbix workflows as skills: status, incident history, investigation, graphs, reports, capacity, audits, maintenance, onboarding. They work through the Zabbix MCP Server.",
   "author": {
     "name": "initMAX s.r.o.",
