@@ -11,6 +11,7 @@
   "repository": "https://github.com/initMAX/zabbix-ai-skills",
   "documentationUrl": "https://github.com/initMAX/zabbix-ai-skills#readme",
   "supportUrl": "https://github.com/initMAX/zabbix-ai-skills/issues",
+  "privacyPolicyUrl": "https://github.com/initMAX/zabbix-ai-skills/blob/main/PRIVACY.md",
   "license": "Apache-2.0",
   "keywords": [
     "zabbix",

@@ -299,6 +299,10 @@ A skill is a directory with one `SKILL.md`. The format, the rules for tool calls
 
 Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The Zabbix MCP Server itself stays under AGPL-3.0.
 
+## Privacy
+
+The skills are instructions only: no code, no telemetry, nothing sent to initMAX. What goes where when a skill runs is in [PRIVACY.md](PRIVACY.md).
+
 <br>
 <br>
 
