@@ -1,0 +1,14 @@
+{
+  "name": "zabbix-ai-skills",
+  "version": "1.0.0",
+  "description": "Ready-to-use Zabbix workflows as slash commands: status, investigation, capacity, audits, maintenance, reports. They work through the Zabbix MCP Server.",
+  "author": {
+    "name": "initMAX s.r.o.",
+    "url": "https://www.initmax.com"
+  },
+  "homepage": "https://github.com/initMAX/zabbix-ai-skills",
+  "repository": "https://github.com/initMAX/zabbix-ai-skills",
+  "license": "AGPL-3.0-only",
+  "keywords": ["zabbix", "monitoring", "mcp", "sre", "devops"],
+  "commands": "./skills"
+}

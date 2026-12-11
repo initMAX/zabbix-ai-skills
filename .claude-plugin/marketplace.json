@@ -1,0 +1,14 @@
+{
+  "name": "initmax",
+  "owner": {
+    "name": "initMAX s.r.o.",
+    "url": "https://www.initmax.com"
+  },
+  "plugins": [
+    {
+      "name": "zabbix-ai-skills",
+      "source": "./",
+      "description": "Ready-to-use Zabbix workflows as slash commands, working through the Zabbix MCP Server."
+    }
+  ]
+}
