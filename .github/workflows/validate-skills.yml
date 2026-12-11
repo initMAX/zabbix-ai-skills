@@ -27,6 +27,8 @@ jobs:
           assert plugin["name"] == "zabbix-ai-skills", plugin["name"]
           assert plugin["version"].count(".") == 2, plugin["version"]
           assert any(p["name"] == plugin["name"] for p in market["plugins"])
+          for other in (".github/plugin/plugin.json", ".codex-plugin/plugin.json"):
+              assert json.load(open(other))["version"] == plugin["version"], other
           connect = json.load(open("connect/.claude-plugin/plugin.json"))
           assert any(p["name"] == connect["name"] and p["source"] == "./connect" for p in market["plugins"])
           assert connect["userConfig"]["zabbix_mcp_token"]["sensitive"] is True

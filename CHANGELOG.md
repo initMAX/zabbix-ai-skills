@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.1 - 2026-12-11
+
+Packaging only; no skill changed.
+
+### Added
+
+- **Manifests for GitHub Copilot and Codex** (`.github/plugin/plugin.json`, `.codex-plugin/plugin.json`) next to the one for Claude Code, so the plugin catalogs of those clients accept the repository. All three carry the same version.
+- **`assets/icon.png`**, a 256 px icon for the catalogs.
+- **Dependabot** for the pinned GitHub Actions; a licence and a security note inside `connect/`.
+
 ## v2.0 - 2026-12-11
 
 The skills are rebuilt on the tools the Zabbix MCP Server gained since the first release, and 11 are new, each for something users asked about in the issues and discussions of the server. 46 skills in all.

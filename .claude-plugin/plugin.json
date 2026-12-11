@@ -1,6 +1,6 @@
 {
   "name": "zabbix-ai-skills",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Zabbix workflows as skills: status, incident history, investigation, graphs, reports, capacity, audits, maintenance, onboarding. They work through the Zabbix MCP Server.",
   "author": {
     "name": "initMAX s.r.o.",
