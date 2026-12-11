@@ -9,7 +9,12 @@
     {
       "name": "zabbix-ai-skills",
       "source": "./",
-      "description": "Ready-to-use Zabbix workflows as slash commands, working through the Zabbix MCP Server."
+      "description": "Zabbix workflows as skills, working through the Zabbix MCP Server."
+    },
+    {
+      "name": "zabbix-mcp-connect",
+      "source": "./connect",
+      "description": "Connects Claude Code to your Zabbix MCP Server: asks for its address and a token."
     }
   ]
 }

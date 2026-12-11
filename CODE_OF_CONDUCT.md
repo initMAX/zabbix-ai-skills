@@ -21,4 +21,4 @@ Instances of unacceptable behavior may be reported to [info@initmax.com](mailto:
 
 ## Scope
 
-This code of conduct applies to all project spaces — issues, pull requests, discussions, and any other communication channels.
+This code of conduct applies to all project spaces - issues, pull requests, discussions, and any other communication channels.

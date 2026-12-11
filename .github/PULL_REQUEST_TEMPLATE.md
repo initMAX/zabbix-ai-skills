@@ -1,20 +1,16 @@
 ## Summary
 
-<!-- Brief description of what this PR does -->
-
-## Changes
-
--
+<!-- What this PR does -->
 
 ## Testing
 
-- [ ] Skill tested against a live Zabbix instance via MCP
-- [ ] AI output is structured and human-readable
-- [ ] All referenced MCP tools exist in [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server)
+- [ ] `python3 tools/validate.py` passes
+- [ ] The skill was run against a live Zabbix through the [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server)
+- [ ] The answer is something an operator can act on
 
 ## Checklist
 
-- [ ] Skill follows the [frontmatter format](CONTRIBUTING.md#skill-format) (name, description, user_invocable)
-- [ ] Steps reference specific `mcp__zabbix__*` tool names
-- [ ] CHANGELOG.md updated (if user-facing change)
-- [ ] README.md updated (if adding a new skill)
+- [ ] The skill follows [docs/AUTHORING.md](../docs/AUTHORING.md)
+- [ ] Every parameter was checked against the tool schema
+- [ ] README.md table and badge updated (new skill)
+- [ ] CHANGELOG.md updated

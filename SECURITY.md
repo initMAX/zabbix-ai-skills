@@ -9,7 +9,7 @@ If you discover a security vulnerability in Zabbix AI Skills, please report it r
 Instead, contact us directly:
 
 - **Email:** [info@initmax.com](mailto:info@initmax.com)
-- **Subject:** `[SECURITY] Zabbix AI Skills — <brief description>`
+- **Subject:** `[SECURITY] Zabbix AI Skills - <brief description>`
 
 We will acknowledge your report within 48 hours and work with you on a fix.
 
@@ -36,7 +36,7 @@ Several skills perform write operations (creating hosts, maintenance windows, im
 When creating or accepting custom skills from third parties:
 
 - Review the skill's steps to understand which API methods it calls
-- Be cautious with skills that use `zabbix_raw_api_call` — this bypasses typed parameter validation
+- Be cautious with skills that use `zabbix_raw_api_call` - this bypasses typed parameter validation
 - Don't use skills from untrusted sources without reviewing them first
 
 ## Supported Versions

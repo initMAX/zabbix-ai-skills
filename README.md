@@ -44,12 +44,12 @@
         Zabbix AI Skills
     </h1>
     <h4>
-        Ready-to-use AI workflows for Zabbix monitoring management — powered by <a href="https://github.com/initMAX/zabbix-mcp-server">Zabbix MCP Server</a>
+        Ready-to-use AI workflows for Zabbix monitoring management, powered by <a href="https://github.com/initMAX/zabbix-mcp-server">Zabbix MCP Server</a>
     </h4>
     <br>
-    <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>&nbsp;
-    <img alt="Skills" src="https://img.shields.io/badge/skills-35-green">&nbsp;
-    <img alt="Zabbix" src="https://img.shields.io/badge/zabbix-5.0%E2%80%947.4-red">&nbsp;
+    <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>&nbsp;
+    <img alt="Skills" src="https://img.shields.io/badge/skills-46-green">&nbsp;
+    <img alt="Zabbix" src="https://img.shields.io/badge/zabbix-5.0--8.0-red">&nbsp;
     <a href="https://github.com/initMAX/zabbix-ai-skills/actions/workflows/validate-skills.yml"><img alt="CI" src="https://github.com/initMAX/zabbix-ai-skills/actions/workflows/validate-skills.yml/badge.svg"></a>
     <br>
     <a href="https://github.com/initMAX/zabbix-ai-skills/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/initMAX/zabbix-ai-skills?style=social"></a>&nbsp;
@@ -61,394 +61,243 @@
 
 ## What is this?
 
-**Zabbix AI Skills** is a collection of ready-to-use AI workflows that automate common Zabbix operations. Each skill is a structured prompt that orchestrates multiple [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server) API calls to complete real-world tasks — from checking problems to upgrading templates from the official Zabbix repository.
+**Zabbix AI Skills** are 46 procedures that tell an AI assistant how to do real Zabbix work through the [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server): which tools to call, in which order, what to ask for and what to leave out, and how to present the result. You type `/zabbix-status` or ask "what happened last night?" and get an answer an operator can act on.
 
-Instead of remembering API parameters and chaining calls manually, just type `/zabbix-status` and get a full operational overview.
-
-Skills work with any MCP-compatible AI client — Claude Code, VS Code Copilot, ChatGPT, Cursor, Cline, JetBrains AI, and others.
-
-## How it works
+Each skill is a `SKILL.md` in the open Agent Skills format, so one file works in Claude Code, Codex, GitHub Copilot and Gemini CLI. In any other MCP client the body of the file is pasted as a prompt.
 
 ```
-You (AI client)  →  Skill prompt  →  MCP tools  →  Zabbix API  →  Results
+You  ->  skill  ->  tools of the Zabbix MCP Server  ->  Zabbix API  ->  answer
 ```
 
-1. You invoke a skill (as a slash command, custom instruction, or by pasting the prompt)
-2. The AI loads the skill with step-by-step instructions
-3. It executes multiple Zabbix MCP Server tools automatically
-4. You get a structured, human-readable result
+## What an answer looks like
 
-## Featured Skills
+Shortened answers from runs against a demo Zabbix 7.0.
 
 <details open>
-<summary><strong>/zabbix-maintenance</strong> — Maintenance Windows Made Easy</summary>
-<br>
-
-Create, list, or remove maintenance windows through a simple conversation. The AI handles all the complexity — resolving host/group names, calculating timestamps, and configuring data collection settings.
+<summary><strong>/zabbix-status</strong> - two tool calls, nine seconds</summary>
 
 ```
-> /zabbix-maintenance create
+5 active problems on 3 of 7 hosts. Highest severity: High.
 
-AI: Which hosts or groups should I put in maintenance?
-You: web-prod-01 and web-prod-02
-AI: How long? (e.g. "2 hours", "until tomorrow 8:00")
-You: 2 hours
-AI: Reason for maintenance?
-You: Deploying v2.4.1
-AI: Keep collecting data during maintenance? (default: yes — suppresses alerts only)
-You: yes
+| Severity | Host       | Problem                                        | Since    |
+|----------|------------|------------------------------------------------|----------|
+| High     | core-sw-01 | /data: Disk space is critically low (over 85%) | 16:37:05 |
+| High     | db-prod-02 | /data: Disk space is critically low (over 85%) | 16:37:01 |
+| Average  | core-sw-01 | High CPU utilization (over 80%)                | 16:37:03 |
+| Average  | db-prod-01 | High CPU utilization (over 80%)                | 16:36:55 |
+| Warning  | core-sw-01 | High memory utilization (over 70%)             | 16:37:04 |
 
-AI: ✓ Maintenance window created:
-     Name:       [Maintenance] Deploying v2.4.1 - 2026-04-01
-     Hosts:      web-prod-01, web-prod-02
-     Duration:   2 hours (14:00 – 16:00)
-     Collection: active (alerts suppressed)
-```
-
-</details>
-
-<details open>
-<summary><strong>/zabbix-add-host</strong> — Interactive Host Onboarding</summary>
-<br>
-
-Step-by-step wizard that walks you through adding a new host — hostname, IP, agent type, groups, templates. It queries available groups and templates from your Zabbix so you can pick from real options, then creates the host and verifies it's reachable.
-
-```
-> /zabbix-add-host
-
-AI: What's the hostname? (technical name)
-You: db-replica-03
-AI: IP address or DNS?
-You: 10.0.5.43
-AI: Agent type? (Zabbix agent / SNMP / IPMI / JMX)
-You: Zabbix agent
-AI: Available groups: [Databases, Linux servers, Production, ...]
-    Which groups?
-You: Databases, Production
-AI: Suggested templates for this host type:
-    - Linux by Zabbix agent active
-    - MySQL by Zabbix agent 2
-    Link these?
-You: yes
-
-AI: ✓ Host created: db-replica-03 (10.0.5.43)
-     Groups:    Databases, Production
-     Templates: Linux by Zabbix agent active, MySQL by Zabbix agent 2
-     Agent:     Zabbix agent :10050 — reachable ✓
-```
-
-</details>
-
-<details open>
-<summary><strong>/zabbix-template-upgrade</strong> — Upgrade from Official Zabbix Repository</summary>
-<br>
-
-Auto-detects your Zabbix version, fetches the latest template from [git.zabbix.com](https://git.zabbix.com/projects/ZBX/repos/zabbix/browse/templates), compares changes, backs up your current version, and imports the upgrade. Handles dependent templates automatically.
-
-```
-> /zabbix-template-upgrade Linux
-
-AI: Zabbix version 7.0.4 detected → using branch release/7.0
-    Found: templates/os/linux/template_os_linux.yaml
-
-    Changes from official:
-      Items:      +5 new, ~3 modified
-      Triggers:   +2 new, ~1 modified
-      Macros:     ~1 modified ({$CPU.UTIL.CRIT}: 90 → 95)
-
-    Proceed with upgrade? (current template will be backed up first)
-You: yes
-
-AI: ✓ Template upgrade complete:
-     Template: Linux by Zabbix agent active
-     Source:   git.zabbix.com release/7.0
-     Backup:   backups/linux_by_zabbix_agent_active_2026-04-01.yaml
-     Changes:  5 items added, 3 updated, 2 triggers added
-     Hosts:    12 hosts will receive the updated monitoring
-```
-
-Supports **bulk mode** too — run `/zabbix-template-upgrade all` to scan all templates for available updates.
-
-</details>
-
-<details>
-<summary><strong>/zabbix-anomaly</strong> — Anomaly Detection</summary>
-<br>
-
-Compare current metric values against their 7-day baseline to detect items that deviate significantly. Flags both spikes and unusual drops.
-
-```
-> /zabbix-anomaly
-
-AI: Scanning 42 hosts for anomalies...
-
-    CRITICAL ANOMALIES:
-    | Host | Item | Current | Baseline (7d) | Deviation |
-    |------|------|---------|---------—-----|-----------|
-    | db-prod-01 | MySQL queries/s | 4,521 | 1,200 ± 300 | +11.1σ |
-    | web-02 | Response time | 2.8s | 0.3s ± 0.1s | +25.0σ |
-
-    UNUSUAL DROPS:
-    | Host | Item | Current | Baseline (7d) | Deviation |
-    |------|------|---------|---------—-----|-----------|
-    | web-01 | Requests/s | 12 | 850 ± 200 | -4.2σ |
-
-    3 anomalies correlated with 2 active problems.
+Start with core-sw-01: one High problem (/data nearly full) and two more (CPU, memory).
+Then db-prod-02, the second High. For detail: /zabbix-investigate core-sw-01
 ```
 
 </details>
 
 <details>
-<summary><strong>/zabbix-correlate</strong> — Problem Correlation</summary>
-<br>
-
-Find patterns across problems — cascading failures, shared root causes, recurring clusters. Identifies which problems are connected and what triggered them first.
+<summary><strong>/zabbix-incident-history 2h</strong> - what happened, resolved problems included</summary>
 
 ```
-> /zabbix-correlate last 24h
+Range 14:41-16:41. 7 problems: 2 resolved, 5 open. Highest severity: High.
 
-AI: Found 3 correlated clusters among 28 total problems
+| Start    | Host       | Problem                         | Severity | State    | Lasted |
+|----------|------------|---------------------------------|----------|----------|--------|
+| 16:37:03 | core-sw-01 | High CPU utilization (over 80%) | Average  | resolved | 4m 30s |
+| 16:36:55 | db-prod-01 | High CPU utilization (over 80%) | Average  | resolved | 2m 0s  |
+| ...
 
-    CLUSTER 1 — Network cascade (14:22–14:25):
-    14:22  core-sw-01   ICMP packet loss > 5%         ← ROOT CAUSE
-    14:23  web-01       Zabbix agent unreachable
-    14:23  web-02       Zabbix agent unreachable
-    14:24  db-01        MySQL replication lag > 30s
-    Affected: 4 hosts | Pattern: all behind core-sw-01
-
-    CLUSTER 2 — Disk pressure on DB group (09:10–09:15):
-    09:10  nfs-01       Disk I/O wait > 20%            ← ROOT CAUSE
-    09:12  db-prod-01   MySQL slow queries
-    09:14  db-prod-02   MySQL slow queries
-
-    RECURRING: NFS latency → MySQL slow queries happened 5x this week
+Longest outages: core-sw-01 High CPU, 4m 30s.
+Recurring: nothing came back three times or more. Closed by hand: none.
+Only problems that started in the range are listed.
 ```
 
 </details>
 
 <details>
-<summary><strong>/zabbix-changelog</strong> — Configuration Changelog</summary>
-<br>
-
-Shows who changed what in Zabbix config, parsed from the audit log. Flags risky changes like template unlinks or trigger disables.
+<summary><strong>/zabbix-unsupported-items</strong> - silent holes in the monitoring, by cause</summary>
 
 ```
-> /zabbix-changelog 24
+12 unsupported items of 146 enabled (8.2 %) on 2 hosts. Unsupported discovery rules: 0.
 
-AI: 23 changes by 3 users in the last 24 hours
-
-    HOSTS (5 changes):
-    16:45  admin   ADD     web-prod-04 — added to "Web Servers"
-    14:20  jsmith  UPDATE  db-replica-02 — linked "MySQL by Zabbix agent 2"
-    10:15  admin   UPDATE  app-03 — IP changed 10.0.1.5 → 10.0.2.5
-
-    TEMPLATES (3 changes):
-    15:30  admin   IMPORT  "Linux by Zabbix agent active" — updated from git
-    11:00  jsmith  UPDATE  "Custom App Template" — added 2 items
-
-    TRIGGERS (2 changes):
-    14:22  jsmith  UPDATE  "High CPU" on web-01 — threshold 80% → 90%
-
-    ⚠ RISKY: jsmith disabled High severity trigger on db-prod-01
+| Cause                         | Items | Hosts           | Example error                              | Fix                                   |
+|-------------------------------|-------|-----------------|--------------------------------------------|---------------------------------------|
+| Internal process not started  | 11    | Zabbix server   | No "ipmi poller" processes started.        | Start the poller or disable the items |
+| Calculated item, missing key  | 1     | app-prod-01     | item "/app-prod-01/no.such.key" does not   | Correct the key in the formula        |
+|                               |       |                 | exist                                      |                                       |
 ```
 
 </details>
 
-## Prerequisites
+<details>
+<summary><strong>/zabbix-mcp-doctor</strong> - "I cannot create a host, writes are refused"</summary>
 
-- Any MCP-compatible AI client (see [Supported Clients](#supported-clients))
-- [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server) installed and connected to your Zabbix instance(s)
-- Appropriate Zabbix API permissions for the operations you need
+```
+No write tool is offered to this session: only *_get tools are in the list, so the write tools are hidden.
 
-## Supported Clients
+Possible causes, most likely first:
+1. The MCP token is read_only (the default). Fix: the Tokens page of the admin portal.
+2. The Zabbix server is read_only (the default). Fix: the page of that server in the portal.
+3. register_write_tools = false under [server]. Needs a restart of the service.
 
-Skills are structured Markdown prompts that orchestrate MCP tool calls. They work with any AI client that supports the [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server):
+A write needs both the token and the server to allow it.
+The connection itself is fine: Zabbix 7.0.30 answers.
+```
 
-| Client | How to use skills |
-|--------|-------------------|
-| **Claude Code** | Native slash commands — register the `skills/` directory in `.claude/settings.json` |
-| **VS Code** (Copilot / Continue / Cline) | Use as prompt files or paste skill content into chat |
-| **ChatGPT** (with MCP) | Use skill content as custom instructions or paste into conversation |
-| **Cursor** | Add skill content to `.cursorrules` or use as prompt files |
-| **JetBrains AI** | Paste skill content into AI chat with MCP connection |
-| **Any MCP client** | Copy the skill's step-by-step instructions into your AI assistant |
+</details>
 
-Each skill file is self-contained Markdown — the instructions work regardless of which AI client executes them.
+## Requirements
+
+- [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server) 1.48 or newer, connected to your AI client. The skills are written against its tool catalog; `/zabbix-incident-history` and chart links need 1.47, `/zabbix-report` needs PDF reporting installed on the server.
+- Zabbix 5.0 to 8.0. Where releases differ, a skill reads the release first and uses the form that fits.
+- A token for the MCP server with the rights the work needs. Most skills only read. A skill that writes shows what it will change and waits for a yes; with a read-only token it stops at the preview.
 
 ## Setup
 
 ### Claude Code (plugin)
 
-The repository is a Claude Code plugin. In Claude Code:
+```
+/plugin marketplace add initMAX/zabbix-ai-skills
+/plugin install zabbix-ai-skills@initmax
+```
+
+The skills appear as `/zabbix-ai-skills:zabbix-status` and so on, and Claude also picks one on its own when a request fits its description. Four skills that delete or change in bulk (`zabbix-cleanup`, `zabbix-offboard-host`, `zabbix-mass-update`, `zabbix-migrate`) run only when you type them. A new release arrives with `claude plugin update zabbix-ai-skills@initmax`.
+
+The skills need your Zabbix MCP Server connected to Claude Code. Either add it yourself (the admin portal of the server has a wizard that prints the command), or install the second plugin of this marketplace, which asks for the address and a token and connects it for you:
 
 ```
-/plugin install zabbix-ai-skills --marketplace initMAX/zabbix-ai-skills
+/plugin install zabbix-mcp-connect@initmax
 ```
 
-The skills appear as slash commands (`/zabbix-ai-skills:zabbix-status`, ...). They call the tools of an MCP server named `zabbix`, so add your [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server) under that name first (its admin portal has a wizard that prints the command for Claude Code).
+The token goes into the secure storage of your system, not into a settings file.
 
-### Claude Code (native slash commands, without the plugin)
-
-1. Clone this repository:
+### Claude Code (without the plugin)
 
 ```bash
 git clone https://github.com/initMAX/zabbix-ai-skills.git
+mkdir -p ~/.claude/skills && cp -r zabbix-ai-skills/skills/* ~/.claude/skills/
 ```
 
-2. Register the skills directory in your Claude Code project settings (`.claude/settings.json`):
+The skills are then `/zabbix-status`, `/zabbix-investigate web-prod-01` and so on.
 
-```json
-{
-  "skills": {
-    "directory": "/path/to/zabbix-ai-skills/skills"
-  }
-}
+### Codex, GitHub Copilot, Gemini CLI
+
+These clients read the same `SKILL.md` files; copy the directories under `skills/` to where the client looks:
+
+| Client | Skills folder | Use |
+|--------|---------------|-----|
+| Codex | `~/.agents/skills/` (or `.agents/skills/` in a repository) | `$zabbix-status`, or Codex picks one by its description |
+| GitHub Copilot (CLI, VS Code agent mode) | `~/.copilot/skills/` (or `.github/skills/` in a repository) | `/zabbix-status`, or Copilot picks one |
+| Gemini CLI | `~/.gemini/skills/` (or `.gemini/skills/` in a repository) | Gemini activates a skill when the request fits |
+
+```bash
+git clone https://github.com/initMAX/zabbix-ai-skills.git
+mkdir -p ~/.agents/skills && cp -r zabbix-ai-skills/skills/* ~/.agents/skills/
 ```
 
-3. Make sure [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server) is configured in your MCP settings:
+Connect the Zabbix MCP Server to the client first; the wizard in its admin portal prints the configuration for each of them.
 
-```json
-{
-  "mcpServers": {
-    "zabbix": {
-      "url": "http://your-server:8080/mcp"
-    }
-  }
-}
-```
+### Any other MCP client
 
-4. Start using skills:
+Open the `SKILL.md` of a skill and paste its body into the conversation, or keep it as a custom instruction.
 
-```
-> /zabbix-status
-> /zabbix-investigate web-prod-01
-> /zabbix-template-upgrade Linux
-```
+## Available skills
 
-### Other AI clients
+### Monitoring and incidents
 
-1. Clone this repository
-2. Connect [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server) to your AI client (see [MCP server docs](https://github.com/initMAX/zabbix-mcp-server#connecting-ai-clients))
-3. Open the desired skill file from `skills/` and paste its content into your AI chat, or use it as a system prompt / custom instruction
+| Skill | What you get |
+|-------|--------------|
+| `/zabbix-status [host group]` | What is wrong right now: problems by severity, the hosts most affected, what to open first |
+| `/zabbix-incident-history [period] [host or group]` | Problems of a past time range, resolved ones included: how long each lasted, what keeps coming back |
+| `/zabbix-investigate <host>` | One host in depth: open problems, the last day and week, the metrics behind them, a diagnosis |
+| `/zabbix-why-alerting <trigger or problem> [host]` | Why a trigger fires: the expression in plain words, the values now, when it recovers |
+| `/zabbix-ack [acknowledge\|close\|suppress\|severity] <problem or host>` | Acknowledge, close, suppress or re-rate problems, with a preview and a read-back |
+| `/zabbix-graph <host> [metric] [period]` | A Zabbix graph as a picture or as a link; numbers when the host has no graph |
+| `/zabbix-top [metric] [host group]` | The hosts with the highest CPU, memory, disk or any other metric |
+| `/zabbix-correlate [period]` | Problems that started together and what they share: the likely cause and its symptoms |
+| `/zabbix-anomaly [host group or host] [metric]` | Hosts whose metric deviates from the rest of their group |
+| `/zabbix-nodata [host or host group] [age]` | Hosts and items that stopped sending data |
+| `/zabbix-unsupported-items [host or group]` | Items Zabbix cannot collect, grouped by cause with one fix per cause |
+| `/zabbix-health` | The monitoring itself: MCP to Zabbix connection, proxies, unreachable interfaces, unsupported items |
+| `/zabbix-multi-server [server ...]` | One row per Zabbix server behind the MCP server: version, hosts, problems, where to look first |
 
-## Available Skills
+### Reports
 
-### Monitoring & Operations
+| Skill | What you get |
+|-------|--------------|
+| `/zabbix-report [type] <host group> [period]` | A PDF report (availability, capacity, network, backup) as a link, a file or a mail |
+| `/zabbix-oncall-report [hours]` | Shift handover: what happened, what is still open, what was acknowledged |
+| `/zabbix-sla-report [SLA, service, host or host group] [period]` | Availability from Zabbix SLAs, or computed from the problems when there are none |
+| `/zabbix-postmortem [problem, or host and time]` | A postmortem document for one incident: timeline, impact, facts apart from inference |
+| `/zabbix-capacity [host or host group] [metric]` | When disks, memory or CPU reach their limit, from the trend |
+| `/zabbix-changelog [hours]` | Who changed what in the configuration, from the audit log |
+| `/zabbix-inventory [host group] [os\|agents\|hardware\|all]` | Hosts by group with operating system and agent versions |
 
-| Skill | Description |
-|-------|-------------|
-| `/zabbix-status` | Current problems overview grouped by severity with recommended priority |
-| `/zabbix-health` | Infrastructure health check — server, proxies, agents, unreachable hosts |
-| `/zabbix-investigate <host>` | Deep-dive investigation of a specific host — problems, events, metrics, diagnosis |
-| `/zabbix-top [metric]` | Top N hosts by CPU, memory, disk, or network usage |
-| `/zabbix-nodata` | Find hosts and items that stopped sending data |
-| `/zabbix-why-alerting <trigger>` | Explain why a trigger is firing — expression analysis, current values, history |
-| `/zabbix-oncall-report [hours]` | Generate shift handover report (default: last 8 hours) |
-| `/zabbix-sla-report [target]` | SLA/availability report with uptime %, MTBF, MTTR |
-| `/zabbix-anomaly [target]` | Detect anomalies — items with unusual values compared to their 7-day baseline |
-| `/zabbix-correlate [timerange]` | Find correlations between problems — cascading failures and common root causes |
-| `/zabbix-postmortem [problem]` | Generate incident postmortem report — timeline, impact, root cause analysis |
+### Configuration
 
-### Configuration & Management
+| Skill | What you get |
+|-------|--------------|
+| `/zabbix-add-host` | Add a host: name, interface, groups, templates, a check that it is reachable |
+| `/zabbix-add-check <what to monitor> on <host or template>` | Add an item and a trigger from a plain request, reusing what already exists |
+| `/zabbix-offboard-host <host> [disable\|delete]` | Take a host out of monitoring safely: what hangs on it, an export, disable first |
+| `/zabbix-maintenance [create\|list\|remove] [hosts or groups] [duration]` | Maintenance windows |
+| `/zabbix-mass-update <what to change> <on which hosts>` | Add or remove groups, templates and macros on many hosts |
+| `/zabbix-tag-manager [list\|add\|remove\|rename\|audit] [tag] [hosts]` | Add, remove, rename and audit host tags |
+| `/zabbix-move-proxy <hosts, group or source proxy> <target proxy or server>` | Move hosts between proxies and proxy groups |
+| `/zabbix-create-user` | Create a user with role, groups and media |
+| `/zabbix-dashboard-create [what the dashboard should show]` | A dashboard from a description |
+| `/zabbix-compare-hosts <host1> <host2>` | What differs between two hosts |
+| `/zabbix-trigger-tuning [host, host group or template] [period]` | Noisy, flapping and silent triggers, with proposed changes |
+| `/zabbix-notification-test [user, action or media type]` | Who is notified about what: actions, media types, user media, failed deliveries |
 
-| Skill | Description |
-|-------|-------------|
-| `/zabbix-add-host` | Interactive wizard to add a new host with groups, templates, and interfaces |
-| `/zabbix-create-user` | Interactive wizard to create a user with role, groups, and notification media |
-| `/zabbix-maintenance [create\|list\|remove]` | Create, list, or remove maintenance windows |
-| `/zabbix-mass-update <action>` | Bulk add/remove templates, tags, groups on multiple hosts |
-| `/zabbix-tag-manager [action]` | Manage tags — add, remove, rename, audit across hosts |
-| `/zabbix-move-proxy <action>` | Move hosts between proxies |
-| `/zabbix-compare-hosts <host1> <host2>` | Compare monitoring configuration of two hosts |
-| `/zabbix-dashboard-create [description]` | Create a Zabbix dashboard from natural language description |
-| `/zabbix-migrate [action]` | Migrate hosts or templates between Zabbix instances via multi-server MCP |
+### Templates and backup
 
-### Templates & Git
+| Skill | What you get |
+|-------|--------------|
+| `/zabbix-template-upgrade [template name]` | Upgrade templates from the [official Zabbix repository](https://git.zabbix.com/projects/ZBX/repos/zabbix/browse/templates), with a dry run and a backup |
+| `/zabbix-template-to-git <template> [directory]` | Export a template into a git working copy |
+| `/zabbix-template-import-git <file path, repository URL or branch:path>` | Import a template from a file or a repository, dry run first |
+| `/zabbix-export-template <template> [yaml\|xml\|json]` | Export a template to YAML, XML or JSON |
+| `/zabbix-backup [full\|templates\|hosts\|actions] [host or template group]` | Export the configuration to files |
+| `/zabbix-diff-config [backup\|servers] [backup directory or two server names]` | Compare the live configuration with a backup, or two Zabbix servers |
+| `/zabbix-migrate [template\|host\|compare] [name] [source server] [target server]` | Move templates and hosts between two Zabbix servers of one MCP server |
 
-| Skill | Description |
-|-------|-------------|
-| `/zabbix-template-upgrade [template]` | Upgrade templates from [official Zabbix git repository](https://git.zabbix.com/projects/ZBX/repos/zabbix/browse/templates) — auto-detects version and branch |
-| `/zabbix-template-to-git <template>` | Export template from Zabbix to git with diff and commit |
-| `/zabbix-template-import-git [source]` | Import/update template from git repository into Zabbix |
-| `/zabbix-export-template <template>` | Export template to YAML/XML/JSON file |
+### Audit and upkeep
 
-### Audit & Maintenance
+| Skill | What you get |
+|-------|--------------|
+| `/zabbix-audit [host group]` | Configuration audit: hosts without templates, disabled objects, gaps |
+| `/zabbix-audit-security` | Security audit: users, roles, tokens, encryption, scripts; never prints a secret |
+| `/zabbix-cleanup [hosts\|groups\|templates\|actions\|maintenance\|all]` | Disabled hosts, empty groups, expired maintenance, unused templates; deletes only after a yes per category |
+| `/zabbix-upgrade-check [target release]` | What to check before a Zabbix upgrade, as far as the API can tell |
+| `/zabbix-mcp-doctor [symptom]` | Why the MCP server refuses a call or hides a tool: tokens, scopes, read-only mode |
+| `/zabbix-db-query <question about the data>` | Writes a read-only SQL query for the Zabbix database with real IDs; never runs it |
+| `/zabbix-support` | initMAX support, development and 24x7 services |
 
-| Skill | Description |
-|-------|-------------|
-| `/zabbix-audit` | Configuration audit — hosts without templates, orphaned triggers, disabled items |
-| `/zabbix-audit-security` | Security audit — users, permissions, encryption, macros, scripts, tokens |
-| `/zabbix-cleanup` | Clean up disabled hosts, empty groups, expired maintenance, orphaned objects |
-| `/zabbix-backup [scope]` | Full configuration export to git — templates, hosts, actions, media types |
-| `/zabbix-diff-config [mode]` | Compare config between live Zabbix and git backup or two instances |
-| `/zabbix-changelog [hours]` | Show recent configuration changes from audit log — who changed what, when |
-| `/zabbix-trigger-tuning [target]` | Analyze trigger thresholds — find noisy, silent, and misconfigured triggers |
-| `/zabbix-capacity [target]` | Predict resource exhaustion from trends — disk, memory, CPU forecasting |
-| `/zabbix-inventory [scope]` | Infrastructure inventory report — hosts, OS versions, agent versions by group |
-| `/zabbix-notification-test [target]` | Audit notification pipeline — media types, actions, user media, delivery path |
+## How the skills are checked
 
-### Support
+- `tools/validate.py` runs on every change: the format, and every tool name against the catalog of Zabbix MCP Server 1.48 (`tools/tool-catalog.txt`).
+- For release 2.0 every skill was walked call by call against a Zabbix 7.0 through the MCP server: about 1000 tool calls, each parameter and each field a skill reads compared with what really comes back, each stated fact about Zabbix proven or deleted. `zabbix-report` is the exception: the lab had no PDF reporting, so it is checked against the source of the server.
+- Then all 46 were run by a model (Claude Sonnet in Claude Code) against Zabbix 7.0, the writing ones with real writes and again with a read-only token, and 22 of them against Zabbix 6.0 and 8.0. No run ended on a call the server refused as malformed; on 6.0 five skills needed one repeated call, after the server named the parameter of that release.
+- Loading was checked in Claude Code (plugin and plain skills), Codex 0.177 and Gemini CLI 0.73. GitHub Copilot is listed from its documentation, not from a run.
 
-| Skill | Description |
-|-------|-------------|
-| `/zabbix-support` | initMAX professional Zabbix support, development, and 24x7 services |
+Known limits, stated in the skills themselves:
 
-## Example Prompts
+- **Exports are cut at the response limit of the server** (`response_max_chars`, 50 000 characters by default). Most stock templates are larger, so `zabbix-export-template`, `zabbix-template-to-git`, `zabbix-backup` and the backup step of `zabbix-template-upgrade` work for custom configuration and stop with a clear message otherwise, until the administrator raises the limit.
+- **A long incident history comes in pages** of about 80 problems for the same reason.
+- **`zabbix-db-query`** is proven for PostgreSQL on Zabbix 7.0; for other databases and releases it tells the user to confirm column names first.
 
-Once skills are loaded, you can use them directly or combine with natural language:
+## Writing your own
 
-| What you type | What happens |
-|---|---|
-| `/zabbix-status` | Full overview of all current problems grouped by severity |
-| `/zabbix-investigate db-prod-01` | Deep analysis of a specific host — problems, events, metrics, diagnosis |
-| `/zabbix-template-upgrade` | Detects Zabbix version, fetches latest template from official repo, shows diff, upgrades |
-| `/zabbix-maintenance create` | Interactive wizard: pick hosts, set duration, create maintenance window |
-| `/zabbix-anomaly` | Scans all hosts for metrics deviating from their 7-day baseline |
-| `/zabbix-correlate last 24h` | Finds correlated problem clusters and identifies root causes |
-| `/zabbix-changelog 24` | Shows who changed what in Zabbix config in the last 24 hours |
-| `/zabbix-capacity` | Predicts when disk, memory, or CPU will run out based on 30-day trends |
-| `/zabbix-postmortem` | Generates incident postmortem report with timeline and root cause |
-| `/zabbix-trigger-tuning` | Finds noisy, flapping, and silent triggers with tuning suggestions |
-| `/zabbix-audit-security` | Comprehensive security review across 11 categories with risk ratings |
-| `/zabbix-mass-update add template Linux to group Web Servers` | Bulk link a template to all hosts in a group |
-| `/zabbix-dashboard-create web servers overview` | Creates a dashboard with CPU, memory, and network widgets |
-| `/zabbix-inventory` | Full infrastructure inventory — OS versions, agent versions, hardware |
-| `/zabbix-backup full` | Exports entire Zabbix config to git with structured directories |
+A skill is a directory with one `SKILL.md`. The format, the rules for tool calls and the check are in [docs/AUTHORING.md](docs/AUTHORING.md); see also [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Creating Your Own Skills
-
-Each skill is a Markdown file with YAML frontmatter. Create a new `.md` file in the `skills/` directory:
-
-```markdown
----
-name: my-custom-skill
-description: What this skill does in one line
-args: optional_argument
-user_invocable: true
----
-
-# Skill Title
-
-Instructions for the AI on what to do.
-
-## Steps
-
-1. Use `mcp__zabbix__host_get` to ...
-2. Use `mcp__zabbix__item_get` to ...
-3. Present results as ...
-```
-
-The AI follows the steps and orchestrates the MCP tool calls automatically. In Claude Code, skills are invoked as `/slash-commands`. In other clients, paste the Markdown content directly into the conversation or use it as a system prompt.
-
-## Related Projects
+## Related projects
 
 | Project | Description |
 |---------|-------------|
-| [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server) | The MCP server that provides 220 Zabbix API tools — **required** for these skills to work |
+| [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server) | The MCP server behind these skills: the whole Zabbix API as tools, on Zabbix 5.0 to 8.0. Required. |
 
 ## License
 
-AGPL-3.0 — see [LICENSE](LICENSE).
+Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The Zabbix MCP Server itself stays under AGPL-3.0.
 
 <br>
 <br>
@@ -484,10 +333,6 @@ AGPL-3.0 — see [LICENSE](LICENSE).
         </a>&nbsp;
         <a href="https://github.com/initmax">
             <img alt="Static Badge" src="https://img.shields.io/badge/%20-%20?style=social&logo=github">
-        </a>
-        <br><br><br>
-        <a>
-            <img src="./.readme/logo/agplv3.png" width="100">
         </a>
     </h4>
 </div>

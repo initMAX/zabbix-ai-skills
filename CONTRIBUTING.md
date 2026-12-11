@@ -1,6 +1,6 @@
 # Contributing to Zabbix AI Skills
 
-Thank you for your interest in contributing! Whether it's a new skill, an improvement to an existing one, or a bug fix — we appreciate it.
+Thank you for your interest in contributing! Whether it's a new skill, an improvement to an existing one, or a bug fix - we appreciate it.
 
 ## Getting Started
 
@@ -13,70 +13,27 @@ To test skills, you need:
 - [Zabbix MCP Server](https://github.com/initMAX/zabbix-mcp-server) connected to a Zabbix instance
 - An MCP-compatible AI client (e.g. Claude Code, VS Code Copilot)
 
-## Project Structure
+## Project structure
 
 ```
 zabbix-ai-skills/
-├── skills/                 # All skill files (one .md per skill)
-│   ├── zabbix-status.md
-│   ├── zabbix-maintenance.md
-│   └── ...
-├── .readme/logo/           # Branding assets
-├── README.md
-├── CONTRIBUTING.md
-├── CHANGELOG.md
-├── CODE_OF_CONDUCT.md
-├── SECURITY.md
-└── LICENSE
+  skills/<name>/SKILL.md      one directory per skill
+  docs/AUTHORING.md           the format and the rules
+  tools/validate.py           the check that CI runs
+  tools/tool-catalog.txt      tool names of Zabbix MCP Server 1.48
+  .claude-plugin/             plugin and marketplace manifests
 ```
 
-## Skill Format
+## Adding or changing a skill
 
-Each skill is a Markdown file with YAML frontmatter:
+1. Read [docs/AUTHORING.md](docs/AUTHORING.md). It is short and the check enforces most of it.
+2. Start from a real question. A skill earns its place when an operator gets a usable answer in one invocation; a skill that only shows a tool does not.
+3. Check every tool and parameter against the schema the server publishes (`tools/list`), not against memory of the Zabbix API.
+4. Run `python3 tools/validate.py`.
+5. Run the skill against a live Zabbix through the MCP server and read the answer as its user would.
+6. Add the skill to the table in `README.md`, raise the badge, add a line to `CHANGELOG.md`.
 
-```markdown
----
-name: zabbix-my-skill
-description: One-line description of what this skill does
-args: optional_argument
-user_invocable: true
----
-
-# Skill Title
-
-Brief description of the skill's purpose.
-
-## Steps
-
-1. Use `mcp__zabbix__some_get` to ...
-2. Use `mcp__zabbix__some_create` to ...
-3. Present results as ...
-```
-
-### Key guidelines
-
-- **`name`** — must start with `zabbix-` and use kebab-case
-- **`description`** — one clear sentence, shown in slash command listings
-- **`args`** — use `{{arg_name}}` placeholders in the body to reference arguments
-- **`user_invocable: true`** — required for the skill to appear as a slash command
-- **Steps** — reference specific `mcp__zabbix__*` tool names so the AI knows exactly which API calls to make
-- **Output format** — define the expected output structure (tables, summaries, confirmations)
-
-## Creating a New Skill
-
-1. Create a new `.md` file in `skills/` following the [format above](#skill-format)
-2. Test it against a live Zabbix instance through your AI client
-3. Verify the AI produces structured, useful output
-4. Add the skill to the appropriate table in `README.md`
-5. Add a CHANGELOG entry
-
-## Improving an Existing Skill
-
-Common improvements:
-- Better step-by-step instructions that reduce AI errors
-- Additional output fields or formatting
-- Edge case handling (e.g. empty results, permission errors)
-- Support for more Zabbix versions
+When the server gains tools, refresh `tools/tool-catalog.txt` from its `tools/list` (one name per line, sorted).
 
 ## Submitting Changes
 
@@ -88,4 +45,4 @@ Common improvements:
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under AGPL-3.0.
+By contributing, you agree that your contributions will be licensed under Apache-2.0.
