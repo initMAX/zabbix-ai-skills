@@ -3,7 +3,8 @@ name: Claude directory branch
 # The Claude plugin directory accepts, from an organization that is not
 # Verified, a folder with one plugin and only Markdown, text, JSON, YAML and
 # images. This job keeps the branch `claude-directory` as a copy of main
-# without the second plugin, the validator script and .codexignore, and the
+# without the second plugin, the validator script, .codexignore and the
+# manifest of other clients (plugin.json at the root), and the
 # directory tracks that branch. Nothing is edited there by hand.
 
 on:
@@ -31,7 +32,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           src=$(git rev-parse --short HEAD)
           git checkout -q -B claude-directory
-          git rm -rq --ignore-unmatch connect tools/validate.py .codexignore .github/workflows
+          git rm -rq --ignore-unmatch connect tools/validate.py .codexignore .github/workflows plugin.json
           python3 - <<'PY'
           import json, re
           p = ".claude-plugin/marketplace.json"
@@ -45,5 +46,11 @@ jobs:
           PY
           git add -A
           git commit -q -m "Copy of main ($src) for the Claude plugin directory"
+          # A push that changes nothing in the branch would only make the
+          # directory's last validation stale.
+          git fetch -q origin claude-directory || true
+          if [ "$(git rev-parse HEAD^{tree})" = "$(git rev-parse -q --verify FETCH_HEAD^{tree} || true)" ]; then
+            echo "claude-directory already has this content"; exit 0
+          fi
           git push -q --force origin claude-directory
           git log --oneline -1
