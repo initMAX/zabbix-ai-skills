@@ -17,7 +17,7 @@ Packaging only; no skill changed.
 ### Added
 
 - **Manifests for GitHub Copilot and Codex** (`.github/plugin/plugin.json`, `.codex-plugin/plugin.json`) next to the one for Claude Code, so the plugin catalogs of those clients accept the repository. All three carry the same version.
-- **`assets/icon.png`**, a 256 px icon for the catalogs.
+- **A 256 px icon** for the catalogs.
 - **Dependabot** for the pinned GitHub Actions; a licence and a security note inside `connect/`.
 
 ## v2.0 - 2026-12-11
