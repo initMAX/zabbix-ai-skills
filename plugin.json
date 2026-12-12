@@ -5,6 +5,7 @@
   "description": "Zabbix workflows as skills: status, incident history, investigation, graphs, reports, capacity, audits, maintenance, onboarding. They work through the Zabbix MCP Server.",
   "author": {
     "name": "initMAX s.r.o.",
+    "email": "info@initmax.com",
     "url": "https://www.initmax.com"
   },
   "homepage": "https://github.com/initMAX/zabbix-ai-skills",
