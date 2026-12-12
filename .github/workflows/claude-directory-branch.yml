@@ -4,7 +4,8 @@ name: Claude directory branch
 # Verified, a folder with one plugin and only Markdown, text, JSON, YAML and
 # images. This job keeps the branch `claude-directory` as a copy of main
 # without the second plugin, the validator script, .codexignore and the
-# manifest of other clients (plugin.json at the root), and the
+# manifests of other clients (plugin.json at the root, .codex-plugin) and
+# the pictures of the README (the directory icon stays), and the
 # directory tracks that branch. Nothing is edited there by hand.
 
 on:
@@ -32,7 +33,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           src=$(git rev-parse --short HEAD)
           git checkout -q -B claude-directory
-          git rm -rq --ignore-unmatch connect tools/validate.py .codexignore .github/workflows plugin.json
+          git rm -rq --ignore-unmatch connect tools/validate.py .codexignore .github/workflows plugin.json .codex-plugin assets .readme
           python3 - <<'PY'
           import json, re
           p = ".claude-plugin/marketplace.json"
@@ -40,6 +41,12 @@ jobs:
           d["plugins"] = [x for x in d["plugins"] if x["name"] == "zabbix-ai-skills"]
           assert len(d["plugins"]) == 1
           open(p, "w").write(json.dumps(d, indent=2) + "\n")
+          # The directory takes no image it cannot check: the pictures of the
+          # README stay on main and the copy links to them there.
+          r = open("README.md").read()
+          r = r.replace('src="./.readme/', 'src="https://raw.githubusercontent.com/initMAX/zabbix-ai-skills/main/.readme/')
+          assert "./.readme/" not in r
+          open("README.md", "w").write(r)
           c = open("CHANGELOG.md").read()
           c = re.sub(r"\*\*`assets/icon\.png`\*\*, a 256 px icon", "**A 256 px icon**", c)
           open("CHANGELOG.md", "w").write(c)
