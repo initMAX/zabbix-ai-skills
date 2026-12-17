@@ -5,7 +5,7 @@ name: Claude directory branch
 # images. This job keeps the branch `claude-directory` as a copy of main
 # without the second plugin, the validator script, .codexignore and the
 # manifests of other clients (plugin.json at the root, .codex-plugin) and
-# the pictures of the README (the directory icon stays), and the
+# every picture, the icon included, and the
 # directory tracks that branch. Nothing is edited there by hand.
 
 on:
@@ -33,7 +33,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           src=$(git rev-parse --short HEAD)
           git checkout -q -B claude-directory
-          git rm -rq --ignore-unmatch connect tools/validate.py .codexignore .github/workflows plugin.json .codex-plugin assets .readme
+          git rm -rq --ignore-unmatch connect tools/validate.py .codexignore .github/workflows plugin.json .codex-plugin assets .readme .claude-plugin/icon.png
           python3 - <<'PY'
           import json, re
           p = ".claude-plugin/marketplace.json"
@@ -41,10 +41,10 @@ jobs:
           d["plugins"] = [x for x in d["plugins"] if x["name"] == "zabbix-ai-skills"]
           assert len(d["plugins"]) == 1
           open(p, "w").write(json.dumps(d, indent=2) + "\n")
-          # In a new plugin the directory takes the icon as its only image, and
-          # that only when no text names an image file or the icon. So the copy
-          # has the README without the banner, the badges and the contact block,
-          # and the changelog without the line about the icon.
+          # The directory refuses a new plugin with any image its check does not
+          # accept, the icon included. So the copy has no image at all and no
+          # text that names one: the README without the banner, the badges and
+          # the contact block, the changelog without the line about the icon.
           r = open("README.md").read()
           r = re.sub(r'<div align="center">.*?</div>\n(?:<br>\n)*', "", r, flags=re.S)
           r = "# Zabbix AI Skills by initMAX\n\n" + re.sub(r"\A(?:\s|---)+", "", r)
