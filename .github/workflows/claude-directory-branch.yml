@@ -41,16 +41,21 @@ jobs:
           d["plugins"] = [x for x in d["plugins"] if x["name"] == "zabbix-ai-skills"]
           assert len(d["plugins"]) == 1
           open(p, "w").write(json.dumps(d, indent=2) + "\n")
-          # The directory takes no image it cannot check: the pictures of the
-          # README stay on main and the copy links to them there.
+          # In a new plugin the directory takes the icon as its only image, and
+          # that only when no text names an image file or the icon. So the copy
+          # has the README without the banner, the badges and the contact block,
+          # and the changelog without the line about the icon.
           r = open("README.md").read()
-          r = r.replace('src="./.readme/', 'src="https://raw.githubusercontent.com/initMAX/zabbix-ai-skills/main/.readme/')
-          assert "./.readme/" not in r
+          r = re.sub(r'<div align="center">.*?</div>\n(?:<br>\n)*', "", r, flags=re.S)
+          r = "# Zabbix AI Skills by initMAX\n\n" + re.sub(r"\A(?:\s|---)+", "", r)
           open("README.md", "w").write(r)
           c = open("CHANGELOG.md").read()
-          c = re.sub(r"\*\*`assets/icon\.png`\*\*, a 256 px icon", "**A 256 px icon**", c)
+          c = re.sub(r"- \*\*`assets/icon\.png`\*\*[^\n]*\n", "", c)
           open("CHANGELOG.md", "w").write(c)
           PY
+          if git grep -nIiE '<img|\.(png|jpe?g|gif|svg|ico|webp|woff2?|ttf)([^a-z0-9]|$)|data:image' -- . ; then
+            echo "a text of the copy still names an image"; exit 1
+          fi
           git add -A
           git commit -q -m "Copy of main ($src) for the Claude plugin directory"
           # A push that changes nothing in the branch would only make the
